@@ -250,24 +250,10 @@ banking workflows have been implemented.
 
 The remaining work focuses on:
 
--   Ticket raising and resolution.
 -   Expanding unit test coverage.
 -   Integration and concurrency testing.
 -   API documentation using Swagger/OpenAPI.
 -   Improving project documentation and local setup.
 
-This project is actively maintained, and its implementation may evolve
-as development and testing continue.
 
-## Future Improvements
 
-- Design and implement ticket management functionality.
-- Expand unit, integration, and concurrency test coverage.
-- Review and refactor existing code to improve readability and maintainability.
-- Add API documentation using Swagger/OpenAPI.
-- Improve logging and observability.
-- Enhance the local development and deployment setup.
-
-## License
-
-No open-source license has been added to this repository at present.
