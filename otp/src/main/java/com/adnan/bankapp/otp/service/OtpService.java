@@ -31,7 +31,8 @@ public class OtpService {
     private final OtpEventProducer otpEventProducer;
 
     public void generate(OtpGenerateRequest request) {
-        
+        log.info("Request received to generate OTP | email: {} } purpose: {}", request.email(), request.otpPurpose());
+
         String otpKey = "otp:"+request.email()+":"+request.otpPurpose();
         String lastHourCountKey = "otp:count:lastHour:"+request.email()+":"+request.otpPurpose();
         String recentGenerationKey = "otp:count:recent:"+request.email()+":"+request.otpPurpose();
@@ -49,16 +50,13 @@ public class OtpService {
 
         Long lastHourCount = redisTemplate.opsForValue().increment(lastHourCountKey);
 
-        long lastHourCountExpireTime = redisTemplate.getExpire(lastHourCountKey, TimeUnit.MINUTES);
-        if (lastHourCountExpireTime == -1){
-            redisTemplate.expire(lastHourCountKey, Duration.ofMinutes(60));
-        }
-
         if (lastHourCount == null){
             log.error("OTP generation failed | reason: can't verify last hour count | email: {}", request.email());
             redisTemplate.delete(recentGenerationKey);// as otp not generated, deleting recentlyGenerated
             throw new ServiceException("OTP generation failed. Please try again later.");
         }
+
+        long lastHourCountExpireTime = redisTemplate.getExpire(lastHourCountKey, TimeUnit.MINUTES);
 
         if (lastHourCount > 5){
             log.warn("Last hour OTP limit exceeded for email: {} | purpose: {}", request.email(), request.otpPurpose());
@@ -78,16 +76,16 @@ public class OtpService {
 
         String otpKey = "otp:"+request.email()+":"+request.otpPurpose();
         String failedAttemptKey = "otp:failedAttempt"+request.email()+":"+request.otpPurpose();
-
         Long failedAttempt = redisTemplate.opsForValue().increment(failedAttemptKey);
-        Long attemptCountTTL = redisTemplate.getExpire(failedAttemptKey);// will return -1 if no TTL
-        if (attemptCountTTL == -1){ // if TTL is not set
-            redisTemplate.expire(failedAttemptKey, Duration.ofMinutes(60));
-        }
 
         if (failedAttempt == null){
             log.error("OTP validation failed | reason: couldn't verify failed attempt count| email: {} | purpose: {}", request.email(), request.otpPurpose());
             throw new ServiceException("OTP validation failed. Please try again later.");
+        }
+
+        Long attemptCountTTL = redisTemplate.getExpire(failedAttemptKey);// will return -1 if no TTL
+        if (attemptCountTTL == -1){ // if TTL is not set
+            redisTemplate.expire(failedAttemptKey, Duration.ofMinutes(60));
         }
 
         if(failedAttempt > 5){
