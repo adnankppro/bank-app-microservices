@@ -2,6 +2,7 @@ package com.adnan.bankapp.authentication.security;
 
 import com.adnan.bankapp.authentication.entity.Credentials;
 import com.adnan.bankapp.authentication.enums.Role;
+import com.bankapp.common.enums.UserStatus;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +31,11 @@ public class MyUserDetails implements UserDetails {
     @Override
     public String getUsername() {
         return credentials.getEmail();
+    }
+
+    @Override
+    public boolean isEnabled(){
+        return credentials.getStatus()== UserStatus.ACTIVE;
     }
 
     public Long getId(){

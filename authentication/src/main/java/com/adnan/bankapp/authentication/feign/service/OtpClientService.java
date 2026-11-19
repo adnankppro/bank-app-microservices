@@ -17,25 +17,16 @@ public class OtpClientService {
 
     private final OtpFeignClient otpFeignClient;
 
-    @Retry(name = "default", fallbackMethod = "generateFallback")
-    @CircuitBreaker(name = "default", fallbackMethod = "generateFallback")
+    @Retry(name = "default", fallbackMethod = "defaultOtpFallback")
+    @CircuitBreaker(name = "default", fallbackMethod = "defaultOtpFallback")
     public void generate(OtpGenerateRequest request){
         otpFeignClient.generate(request);
     }
 
-    @Retry(name = "default", fallbackMethod = "validateFallback")
+    @Retry(name = "default", fallbackMethod = "defaultOtpFallback")
     @CircuitBreaker(name = "default", fallbackMethod = "validateFallback")
     public void validate(OtpValidateRequest request){
         otpFeignClient.validate(request);
     }
 
-    public void generateFallback(OtpGenerateRequest request, Exception e){
-        log.error("OTP service unavailable | email: {} | error: {}", request.email(), e.getMessage());
-        throw new ServiceException("OTP service temporarily unavailable.");
-    }
-
-    public void validateFallback(OtpValidateRequest request, Exception e){
-        log.error("OTP service unavailable | email: {} | error: {}", request.email(), e.getMessage());
-        throw new ServiceException("OTP service temporarily unavailable.");
-    }
 }

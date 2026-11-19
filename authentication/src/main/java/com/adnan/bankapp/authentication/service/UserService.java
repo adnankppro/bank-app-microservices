@@ -31,7 +31,7 @@ public class UserService {
     public void approve(Long id) {
         log.info("User approval request received | userId: {}", id);
 
-        Credentials user = userRepository.findById(id).orElseThrow(() -> {
+        Credentials user = userRepository.getByIdForUpdate(id).orElseThrow(() -> {
             log.warn("User approval failed | reason: user not found | userId: {}", id);
             return new UserIdNotFoundException("User not found");
         });
@@ -59,7 +59,7 @@ public class UserService {
     public void reject(Long id) {
         log.info("User rejection request received | userId: {}", id);
 
-        Credentials user = userRepository.findById(id).orElseThrow(() -> {
+        Credentials user = userRepository.getByIdForUpdate(id).orElseThrow(() -> {
             log.warn("User rejection failed | reason: user not found | userId: {}", id);
             return new UserIdNotFoundException("User ID not found");
         });
