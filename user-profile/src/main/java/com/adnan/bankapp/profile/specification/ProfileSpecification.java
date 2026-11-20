@@ -25,19 +25,19 @@ public final class ProfileSpecification {
                 List<Predicate> predicates = new ArrayList<>();
 
                 if( filter.name() != null && !filter.name().isBlank()){
-                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("name")),"%"+filter.name().toLowerCase()+"%"));
+                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("name")),"%"+filter.name().toLowerCase().trim()+"%"));
                 }
 
                 if( filter.address() != null && !filter.address().isBlank()){
-                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("address")),"%"+filter.address().toLowerCase()+"%"));
+                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("address")),"%"+filter.address().toLowerCase().trim()+"%"));
                 }
 
                 if( filter.email() != null && !filter.email().isBlank()){
-                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("email")),"%"+filter.email().toLowerCase()+"%"));
+                    predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get("email")),"%"+filter.email().toLowerCase().trim()+"%"));
                 }
 
-                if( filter.branch() != null ){
-                    predicates.add(criteriaBuilder.equal(root.get("branch"),filter.branch()));
+                if( filter.branch() != null && !filter.branch().isBlank() ){
+                    predicates.add(criteriaBuilder.equal(root.get("branchCode"),filter.branch().toLowerCase().trim()));
                 }
 
                 if( filter.status() != null ){
