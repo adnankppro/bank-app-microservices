@@ -46,13 +46,13 @@ public class AuthenticationController {
     }
 
     @PostMapping("/password/setup")
-    public ResponseEntity<Void> setupPassword(@RequestBody PasswordSetupRequest request){
+    public ResponseEntity<Void> setupPassword(@Valid @RequestBody PasswordSetupRequest request){
         service.generatePasswordOtp(request);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/password/setup/verify")
-    public ResponseEntity<Void> verifyPasswordSetup(@RequestBody VerifyPasswordSetupRequest request){
+    public ResponseEntity<Void> verifyPasswordSetup(@Valid @RequestBody VerifyPasswordSetupRequest request){
         service.setPassword(request);
         return ResponseEntity.noContent().build();
     }
