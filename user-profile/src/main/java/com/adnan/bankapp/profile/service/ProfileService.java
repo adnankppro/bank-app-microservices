@@ -15,6 +15,7 @@ import com.bankapp.common.exception.UserIdNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -53,6 +54,7 @@ public class ProfileService {
     public Page<ProfileResponse> getAll(Pageable pageable, ProfileFilter filter) {
         log.info("Fetch all profile request received | page: {} | size: {}", pageable.getPageNumber(), pageable.getPageSize());
         Specification<Profile> profileSpecification = ProfileSpecification.build(filter);
+        pageable = PageRequest.of(pageable.getPageNumber(), Math.min(10, pageable.getPageSize()), pageable.getSort());
         Page<Profile> profiles = repository.findAll(profileSpecification, pageable);
         log.info("Profiles fetched successfully");
         return profiles.map(profileMapper::toResponse);
