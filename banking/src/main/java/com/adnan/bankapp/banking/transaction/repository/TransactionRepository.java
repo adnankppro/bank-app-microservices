@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Repository
@@ -19,7 +20,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
            WHERE t.sender.accountNumber = :accountNumber AND
            t.time > :cutOffTime
            """)
-    BigDecimal getTotalSentAmountSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") LocalDateTime cutOffTime);
+    BigDecimal getTotalSentAmountSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant  cutOffTime);
 
     @Query("""
            SELECT coalesce(SUM(t.amount), 0)
@@ -28,7 +29,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
            t.time > :cutOffTime AND
            t.transactionPurpose != DEPOSIT
            """)
-    BigDecimal getTotalReceiveAmountSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") LocalDateTime cutOffTime);
+    BigDecimal getTotalReceiveAmountSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant  cutOffTime);
 
 
     @Query("""
@@ -37,7 +38,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
         WHERE t.sender.accountNumber = :accountNumber AND
         t.time > :cutOffTime
 """)
-    Long countSentTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") LocalDateTime cutOffTime);
+    Long countSentTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant cutOffTime);
 
     @Query("""
         SELECT COUNT(t)
@@ -46,6 +47,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
         t.time > :cutOffTime AND
         t.transactionPurpose != DEPOSIT
 """)// package structure for DEPOSIT enum````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````
-    Long countReceiveTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") LocalDateTime cutOffTime);
+    Long countReceiveTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant cutOffTime);
 
 }

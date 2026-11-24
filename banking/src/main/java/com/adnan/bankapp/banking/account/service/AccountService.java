@@ -11,6 +11,7 @@ import com.adnan.bankapp.banking.exception.InvalidAccountNumberException;
 import com.adnan.bankapp.banking.account.mapper.AccountMapper;
 import com.adnan.bankapp.banking.account.repository.AccountRepository;
 import com.adnan.bankapp.banking.account.util.AccountNumberGenerator;
+import com.adnan.bankapp.banking.exception.PinValidationLimitExceededException;
 import com.adnan.bankapp.banking.feign.service.BranchClientService;
 import com.adnan.bankapp.banking.util.CommonAccountUtil;
 import com.bankapp.common.dto.CreateBankAccountRequest;
@@ -109,7 +110,7 @@ public class AccountService {
             throw new IncorrectPinException("Entered PINs are different. Please re‑enter.");
         }
 
-        BankAccount bankAccount = accountRepository.findByAccountNumberAndUserId(request.accountNumber(), userId).orElseThrow(() ->{
+        BankAccount bankAccount = accountRepository.findByAccountNumberAndUserIdForUpdate(request.accountNumber(), userId).orElseThrow(() ->{
             log.warn("PIN set up failed | reason: invalid account number | userId: {} | accountNumber: {}", userId, request.accountNumber());
             return new InvalidRequestException("Invalid account number");
         });
@@ -125,7 +126,7 @@ public class AccountService {
         log.info("PIN set up completed successfully | userId: {} | accountNumber: {}", userId, request.accountNumber());
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = PinValidationLimitExceededException.class)
     public void changePin(ChangePinRequest request, Long userId) {
         log.info("Request received to change PIN | userid: {} | accountNumber: {}", userId, request.accountNumber());
 
@@ -134,7 +135,7 @@ public class AccountService {
             throw new IncorrectPinException("Entered PINs are different. Please re‑enter.");
         }
 
-        BankAccount bankAccount = accountRepository.findByAccountNumberAndUserId(request.accountNumber(), userId).orElseThrow(() ->{
+        BankAccount bankAccount = accountRepository.findByAccountNumberAndUserIdForUpdate(request.accountNumber(), userId).orElseThrow(() ->{
             log.warn("PIN changing failed | reason: invalid account number | userId: {} | accountNumber: {}", userId, request.accountNumber());
             return new InvalidRequestException("Invalid account number");
         });

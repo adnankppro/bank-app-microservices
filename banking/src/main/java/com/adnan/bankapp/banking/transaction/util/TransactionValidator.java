@@ -9,7 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Duration;
+import java.time.Instant;
 
 @Component
 @Slf4j
@@ -18,13 +19,13 @@ public class TransactionValidator {
 
     private final TransactionRepository transactionRepository;
 
-    public void validate(BankAccount sender, BankAccount receiver, BigDecimal amount, LocalDateTime time) {
+    public void validate(BankAccount sender, BankAccount receiver, BigDecimal amount, Instant time) {
 
         log.info("Validating transaction | sender: {} | receiver: {} | amount: {}", sender.getAccountNumber(), receiver.getAccountNumber(), amount);
         AccountType senderAccountType = sender.getAccountType();
         AccountType receiverAccountType = receiver.getAccountType();
 
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
 
         //validate sender

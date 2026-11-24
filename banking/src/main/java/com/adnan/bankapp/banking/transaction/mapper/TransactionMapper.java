@@ -4,6 +4,9 @@ import com.adnan.bankapp.banking.transaction.dto.TransactionResponse;
 import com.adnan.bankapp.banking.transaction.entity.Transaction;
 import com.adnan.bankapp.banking.transaction.enums.TransactionType;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+
 public class TransactionMapper {
 
     public static TransactionResponse toTransactionResponse(Transaction transaction, String accountNumber){
@@ -24,6 +27,6 @@ public class TransactionMapper {
             counterPartyName = transaction.getSender().getAccountHolderName();
             counterPartyAccountNumber = transaction.getSender().getAccountNumber();
         }
-        return new TransactionResponse(transactionType, counterPartyName, counterPartyAccountNumber, transaction.getAmount(), transaction.getTime(), transaction.getTransactionPurpose());    }
+        return new TransactionResponse(transactionType, counterPartyName, counterPartyAccountNumber, transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()), transaction.getTransactionPurpose());    }
 
 }

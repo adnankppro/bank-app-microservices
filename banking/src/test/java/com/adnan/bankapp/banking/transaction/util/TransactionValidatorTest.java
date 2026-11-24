@@ -13,6 +13,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @ExtendWith(MockitoExtension.class)
@@ -49,8 +51,8 @@ public class TransactionValidatorTest {
         BankAccount sender = bankAccountSetUp("1122334455", BigDecimal.valueOf(20000));
         BankAccount receiver = bankAccountSetUp("6677889900", BigDecimal.valueOf(5000));
         BigDecimal amount = BigDecimal.valueOf(15000);
-        LocalDateTime time = LocalDateTime.now();
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant time = Instant.now();
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(),cutOffTime)).thenReturn(BigDecimal.valueOf(90000));
 
@@ -64,8 +66,8 @@ public class TransactionValidatorTest {
         BankAccount sender = bankAccountSetUp("1122334455", BigDecimal.valueOf(20000));
         BankAccount receiver = bankAccountSetUp("6677889900", BigDecimal.valueOf(5000));
         BigDecimal amount = BigDecimal.valueOf(15000);
-        LocalDateTime time = LocalDateTime.now();
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant time = Instant.now();
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(50000));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(20L);
@@ -79,8 +81,8 @@ public class TransactionValidatorTest {
         BankAccount sender = bankAccountSetUp("1122334455", BigDecimal.valueOf(20000));
         BankAccount receiver = bankAccountSetUp("6677889900", BigDecimal.valueOf(5000));
         BigDecimal amount = BigDecimal.valueOf(15000);
-        LocalDateTime time = LocalDateTime.now();
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant time = Instant.now();
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(0));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(0L);
@@ -95,8 +97,8 @@ public class TransactionValidatorTest {
         BankAccount sender = bankAccountSetUp("1122334455", BigDecimal.valueOf(20000));
         BankAccount receiver = bankAccountSetUp("6677889900", BigDecimal.valueOf(5000));
         BigDecimal amount = BigDecimal.valueOf(15000);
-        LocalDateTime time = LocalDateTime.now();
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant time = Instant.now();
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(0));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(0L);
@@ -112,8 +114,8 @@ public class TransactionValidatorTest {
         BankAccount sender = bankAccountSetUp("1122334455", BigDecimal.valueOf(20000));
         BankAccount receiver = bankAccountSetUp("6677889900", BigDecimal.valueOf(5000));
         BigDecimal amount = BigDecimal.valueOf(15000);
-        LocalDateTime time = LocalDateTime.now();
-        LocalDateTime cutOffTime = time.minusHours(24);
+        Instant time = Instant.now();
+        Instant cutOffTime = time.minus(Duration.ofHours(24));
 
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(85000));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(10L);

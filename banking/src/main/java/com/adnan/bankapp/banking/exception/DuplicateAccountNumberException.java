@@ -6,6 +6,6 @@ import org.springframework.http.HttpStatus;
 
 public class DuplicateAccountNumberException extends BankAppException {
     public DuplicateAccountNumberException(String message) {
-        super(message, HttpStatus.GATEWAY_TIMEOUT.value(), ErrorCode.SERVICE_ERROR);
+        super(message, HttpStatus.CONFLICT.value(), ErrorCode.SERVICE_ERROR);
     }
 }

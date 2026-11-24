@@ -8,7 +8,8 @@ public record DepositRequest(@NotBlank(message = "Receiver account number must n
                              @Pattern(regexp = "^\\d{10}$", message = "Receiver account number must be 10 digit")
                              String accountNumber,
                              @NotNull(message = "Amount must not be null")
-                             @Min(value = 100, message = "Minimum transaction amount is 100 rupees")
-                             @Max(value = 500000, message = "Maximum amount per deposit is 500000 rupees")
+                             @DecimalMin(value = "100", message = "Minimum transaction amount is 100 rupees")
+                             @DecimalMax(value = "500000", message = "Maximum amount per deposit is 500000 rupees")
+                             @Digits(integer = 6,fraction = 0, message = "No fraction for deposit")
                              BigDecimal amount) {
 }

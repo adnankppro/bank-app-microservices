@@ -23,7 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +42,7 @@ public class TransactionService {
     public TransactionResponse send(TransactionRequest request, MyDetails myDetails) {
         log.info("Request received for transaction | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
 
-        LocalDateTime time = LocalDateTime.now();
+        Instant time = Instant.now();
 
         if(request.sender().equals(request.receiver())){
             log.warn("Transaction failed | reason: sender and receiver account numbers are same | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
@@ -97,7 +100,7 @@ public class TransactionService {
 
         log.info("Transaction completed successfully | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
 
-        return new TransactionResponse( TransactionType.SEND,receiver.getAccountHolderName(), receiver.getAccountNumber(), transaction.getAmount(), transaction.getTime(), transaction.getTransactionPurpose());
+        return new TransactionResponse( TransactionType.SEND,receiver.getAccountHolderName(), receiver.getAccountNumber(), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()), transaction.getTransactionPurpose());
     }
 
 
@@ -105,7 +108,7 @@ public class TransactionService {
     @Transactional
     public DepositResponse deposit(@Valid DepositRequest request, MyDetails admin) {
         log.info("Request received for deposit | accountNumber: {} | amount: {} | adminId: {}", request.accountNumber(), request.amount(), admin.id());
-        LocalDateTime time = LocalDateTime.now();
+        Instant time = Instant.now();
         BankAccount account = accountService.getBankAccountByAccountNumberForUpdate(request.accountNumber());
         if (!account.getStatus().equals(AccountStatus.ACTIVE)){
             log.warn("Deposit failed | reason: account is not active | accountNumber: {} | amount: {} | adminId: {}", request.accountNumber(), request.amount(), admin.id());
@@ -122,7 +125,7 @@ public class TransactionService {
 
         account.setBalance(account.getBalance().add(request.amount()));
         log.info("Deposit completed successfully | accountNumber: {} | amount: {} | adminId: {}", request.accountNumber(), request.amount(), admin.id());
-        return new DepositResponse(request.accountNumber(), transaction.getAmount(), transaction.getTime());
+        return new DepositResponse(request.accountNumber(), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()));
     }
 
     @Transactional(readOnly = true)// for logged-in user

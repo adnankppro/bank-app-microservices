@@ -3,13 +3,16 @@ package com.adnan.bankapp.banking.transaction.entity;
 import com.adnan.bankapp.banking.account.entity.BankAccount;
 import com.adnan.bankapp.banking.transaction.enums.TransactionPurpose;
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 public class Transaction {
 
     @Id
@@ -31,7 +34,7 @@ public class Transaction {
     private BigDecimal amount;
 
     @Column(nullable = false)
-    private LocalDateTime time;
+    private Instant time;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)

@@ -18,8 +18,9 @@ public record TransactionRequest(@NotBlank(message = "Receiver account number mu
                                  String pin,
 
                                  @NotNull(message = "Amount must not be null")
-                                 @Min(value = 1, message = "Minimum transaction amount is 1 rupees")
-                                 @Max(value = 100000, message = "Maximum amount per transaction is 100000 rupees")
+                                 @DecimalMin(value = "1", message = "Minimum transaction amount is 1 rupees")
+                                 @DecimalMax(value = "100000", message = "Maximum amount per transaction is 100000 rupees")
+                                 @Digits(integer = 6, fraction = 2)
                                  BigDecimal amount,
 
                                  @NotNull(message = "Please select transaction purpose")

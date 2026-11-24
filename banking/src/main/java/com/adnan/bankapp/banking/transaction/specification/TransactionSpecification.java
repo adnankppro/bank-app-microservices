@@ -32,7 +32,10 @@ public class TransactionSpecification {
                     }
                     case RECEIVE -> {
                         predicates.add(
-                                cb.equal(receiver.get("accountNumber"), accountNumber)
+                                cb.and(
+                                    cb.equal(receiver.get("accountNumber"), accountNumber),
+                                    cb.isNotNull(sender)
+                                )
                         );
                     }
                     case DEPOSIT -> {
