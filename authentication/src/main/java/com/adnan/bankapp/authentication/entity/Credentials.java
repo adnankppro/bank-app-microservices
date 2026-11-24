@@ -5,10 +5,13 @@ import com.adnan.bankapp.authentication.enums.Role;
 import com.bankapp.common.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 public class Credentials {
 

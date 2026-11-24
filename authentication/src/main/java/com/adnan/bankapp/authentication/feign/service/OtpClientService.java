@@ -17,14 +17,14 @@ public class OtpClientService {
 
     private final OtpFeignClient otpFeignClient;
 
-    @Retry(name = "default", fallbackMethod = "defaultOtpFallback")
-    @CircuitBreaker(name = "default", fallbackMethod = "defaultOtpFallback")
+    @Retry(name = "default")
+    @CircuitBreaker(name = "default")
     public void generate(OtpGenerateRequest request){
         otpFeignClient.generate(request);
     }
 
-    @Retry(name = "default", fallbackMethod = "defaultOtpFallback")
-    @CircuitBreaker(name = "default", fallbackMethod = "validateFallback")
+    @Retry(name = "default")
+    @CircuitBreaker(name = "default")
     public void validate(OtpValidateRequest request){
         otpFeignClient.validate(request);
     }

@@ -17,7 +17,7 @@ public class ProfileClientService {
 
     private final ProfileFeignClient profileFeignClient;
 
-    @Retry(name = "default", fallbackMethod = "createFallback")
+    @Retry(name = "default")
     @CircuitBreaker(name = "default", fallbackMethod = "createFallback")
     public void create(CreateProfileRequest request){
         profileFeignClient.create(request);
@@ -29,8 +29,4 @@ public class ProfileClientService {
         return profileFeignClient.getById(id);
     }
 
-    public void createFallback(CreateProfileRequest request, Exception e){
-        log.error("Create profile request failed | reason: profile service unavailable | email: {} | error: {}", request.email(), e.getMessage());
-        throw new ServiceException("Service temporarily unavailable. Please try again later.");
-    }
 }

@@ -15,14 +15,10 @@ public class BranchClientService {
 
     private final BranchFeignClient branchFeignClient;
 
-    @Retry(name = "default", fallbackMethod = "existsFallback")
-    @CircuitBreaker(name = "default", fallbackMethod = "existsFallback")
+    @Retry(name = "default")
+    @CircuitBreaker(name = "default")
     public void exists(String branchCode){
         branchFeignClient.exists(branchCode);
     }
 
-    public void existsFallback(String branchCode, Exception e){
-        log.error("Branch service unavailable | error: {}", e.getMessage());
-        throw new ServiceException("Service temporarily unavailable. Please try again later.");
-    }
 }
