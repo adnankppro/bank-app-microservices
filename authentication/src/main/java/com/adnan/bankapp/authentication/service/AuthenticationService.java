@@ -139,6 +139,10 @@ public class AuthenticationService {
     public RefreshResponse refresh(String refreshToken) {
         log.info("Token refresh request received.");
         MyUserDetails userDetails = refreshTokenService.verify(refreshToken);
+        if(!userDetails.isEnabled()){
+            log.warn("Token generation failed | reason: account is not active | userId: {}", userDetails.getId());
+            throw new InvalidAccountStatusException("Your account is not active.");
+        }
         String jwt = jwtService.generate(userDetails);
         log.info("Token refreshed successfully | userId: {}", userDetails.getId());
         return new RefreshResponse("Bearer", jwt);
