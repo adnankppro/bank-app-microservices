@@ -37,7 +37,7 @@ public final class ProfileSpecification {
                 }
 
                 if( filter.branch() != null && !filter.branch().isBlank() ){
-                    predicates.add(criteriaBuilder.equal(root.get("branchCode"),filter.branch().toLowerCase().trim()));
+                    predicates.add(criteriaBuilder.equal(criteriaBuilder.lower(root.get("branchCode")),filter.branch().toLowerCase().trim()));
                 }
 
                 if( filter.status() != null ){

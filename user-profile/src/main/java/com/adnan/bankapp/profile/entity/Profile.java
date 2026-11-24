@@ -26,7 +26,7 @@ public class Profile {
     private LocalDate dateOfBirth;
     @Column(nullable = false)
     private String branchCode;
-
+    @Enumerated(EnumType.STRING)
     private UserStatus status;
 
 }
