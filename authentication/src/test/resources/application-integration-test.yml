@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: authentication-integration-test
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: false
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+  cloud:
+    discovery:
+      enabled: false
+
+  kafka:
+    listener:
+      auto-startup: false
+
+eureka:
+  client:
+    enabled: false
+
+jwt:
+  secret: "0123456789abcdef0123456789abcdef"
+  expiration: 3600000
