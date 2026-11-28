@@ -3,6 +3,7 @@ package com.adnan.bankapp.banking.transaction.util;
 import com.adnan.bankapp.banking.account.entity.AccountType;
 import com.adnan.bankapp.banking.account.entity.BankAccount;
 import com.adnan.bankapp.banking.exception.TransactionLimitExceededException;
+import com.adnan.bankapp.banking.transaction.enums.TransactionPurpose;
 import com.adnan.bankapp.banking.transaction.repository.TransactionRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +67,7 @@ public class TransactionValidator {
 
         // 24 hour transaction count
         Long receiverActualTransactionCount = receiverAccountType.getDailyReceiveTransactionCountLimit();
-        Long receiverUsedTransactionCount = transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime);
+        Long receiverUsedTransactionCount = transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime, TransactionPurpose.DEPOSIT);
         long receiverAvailableTransactionCount = receiverActualTransactionCount - receiverUsedTransactionCount;
 
         // count - currentCount < 1 = fail

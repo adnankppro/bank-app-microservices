@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: banking-account-integration-test
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: false
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+  cloud:
+    discovery:
+      enabled: false
+
+  kafka:
+    listener:
+      auto-startup: false
+
+eureka:
+  client:
+    enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

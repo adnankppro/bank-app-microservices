@@ -1,6 +1,7 @@
 package com.adnan.bankapp.banking.transaction.repository;
 
 import com.adnan.bankapp.banking.transaction.entity.Transaction;
+import com.adnan.bankapp.banking.transaction.enums.TransactionPurpose;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -45,8 +46,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long>,
         FROM Transaction t
         WHERE t.receiver.accountNumber = :accountNumber AND
         t.time > :cutOffTime AND
-        t.transactionPurpose != DEPOSIT
-""")// package structure for DEPOSIT enum````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````````
-    Long countReceiveTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant cutOffTime);
+        t.transactionPurpose <> :purpose
+""")
+    Long countReceiveTransactionsSince(@Param("accountNumber") String accountNumber, @Param("cutOffTime") Instant cutOffTime, @Param("purpose")TransactionPurpose purpose);
 
 }

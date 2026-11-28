@@ -2,8 +2,8 @@ package com.adnan.bankapp.banking.transaction.util;
 
 import com.adnan.bankapp.banking.account.entity.AccountType;
 import com.adnan.bankapp.banking.account.entity.BankAccount;
-import com.adnan.bankapp.banking.account.enums.AccountStatus;
 import com.adnan.bankapp.banking.exception.TransactionLimitExceededException;
+import com.adnan.bankapp.banking.transaction.enums.TransactionPurpose;
 import com.adnan.bankapp.banking.transaction.repository.TransactionRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +15,6 @@ import static org.mockito.Mockito.*;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
 
 @ExtendWith(MockitoExtension.class)
 public class TransactionValidatorTest {
@@ -103,7 +102,7 @@ public class TransactionValidatorTest {
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(0));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(0L);
         when(transactionRepository.getTotalReceiveAmountSince(receiver.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(50000));
-        when(transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime)).thenReturn(20L);
+        when(transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime, TransactionPurpose.DEPOSIT)).thenReturn(20L);
 
         assertThrows(TransactionLimitExceededException.class, () -> transactionValidator.validate(sender, receiver, amount, time));
     }
@@ -120,7 +119,7 @@ public class TransactionValidatorTest {
         when(transactionRepository.getTotalSentAmountSince(sender.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(85000));
         when(transactionRepository.countSentTransactionsSince(sender.getAccountNumber(), cutOffTime)).thenReturn(10L);
         when(transactionRepository.getTotalReceiveAmountSince(receiver.getAccountNumber(), cutOffTime)).thenReturn(BigDecimal.valueOf(80000));
-        when(transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime)).thenReturn(10L);
+        when(transactionRepository.countReceiveTransactionsSince(receiver.getAccountNumber(), cutOffTime, TransactionPurpose.DEPOSIT)).thenReturn(10L);
 
         assertDoesNotThrow(() ->transactionValidator.validate(sender, receiver, amount, time));
     }
