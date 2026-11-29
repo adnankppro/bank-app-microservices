@@ -1,13 +1,16 @@
 package com.bankapp.common.enums;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Application error codes")
 public enum ErrorCode {
 
-    //OTP
+    // OTP
     OTP_GENERATE_LIMIT_EXCEEDED,
     OTP_VALIDATE_LIMIT_EXCEEDED,
     INVALID_OTP,
 
-    //Auth
+    // Auth
     EMAIL_ALREADY_EXISTS,
     INCORRECT_PASSWORD,
     UNAUTHORIZED_REQUEST,
@@ -16,25 +19,25 @@ public enum ErrorCode {
     INVALID_REFRESH_TOKEN,
     INVALID_ACCOUNT_STATUS,
 
-    //profile
+    // Profile
     PROFILE_ALREADY_EXISTS,
     PROFILE_NOT_FOUND,
 
-    //Service
+    // Service
     SERVICE_ERROR,
     INTERNAL_SERVER_ERROR,
 
-    //spring boot / java
+    // Spring Boot / Java
     VALIDATION_ERROR,
     AUTHENTICATION_ERROR,
     ACCESS_DENIED,
     MALFORMED_JSON,
     METHOD_NOT_ALLOWED,
 
-    //branch
+    // Branch
     BRANCH_NOT_FOUND,
     DUPLICATE_BRANCH_CODE,
 
-    //common
+    // Common
     INVALID_REQUEST
 }
