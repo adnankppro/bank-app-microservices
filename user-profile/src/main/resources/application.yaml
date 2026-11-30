@@ -3,7 +3,7 @@ spring:
     name: profile-service
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     consumer:
       group-id: "profile"
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -12,9 +12,9 @@ spring:
         spring.json.trusted.packages: com.bankapp.common.event
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/profile_db
-    username: admin
-    password: secret
+    url: ${PROFILE_DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -28,8 +28,8 @@ spring:
 
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
 
 
 eureka:
@@ -37,7 +37,7 @@ eureka:
     prefer-ip-address: true
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_URL}
 
 server:
   port: 8085

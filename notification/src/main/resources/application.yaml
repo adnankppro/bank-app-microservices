@@ -9,8 +9,8 @@ spring:
   mail:
     port: 587
     host: smtp.gmail.com
-    username: kptookp9@gmail.com
-    password: qphbkkxjofszlmtc
+    username: ${MAIL}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -19,7 +19,7 @@ spring:
             enable: true
 
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
     consumer:
       group-id: "notification"
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -30,5 +30,5 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka
+      defaultZone: ${EUREKA_URL}
 
