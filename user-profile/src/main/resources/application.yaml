@@ -41,3 +41,7 @@ eureka:
 
 server:
   port: 8085
+
+app:
+  super-admin:
+    mail: ${SUPER_ADMIN_MAIL}

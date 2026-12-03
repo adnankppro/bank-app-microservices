@@ -50,7 +50,7 @@ public class UserService {
         user.setStatus(UserStatus.PENDING_PASSWORD_GENERATION);
         ProfileResponse userProfile = profileClientService.getById(id);
         userApprovedEventProducer.publish(user.getEmail(), id);
-        createBankAccountEventProducer.publish(new CreateBankAccountEvent(user.getId(), userProfile.name(), 1L /*1 is for savings account*/, userProfile.branchCode()));
+        createBankAccountEventProducer.publish(new CreateBankAccountEvent(user.getId(), userProfile.name(), userProfile.name(), 1L /*1 is for savings account*/, userProfile.branchCode()));
         log.info("User approval request completed successfully | userId: {}", id);
 
     }
