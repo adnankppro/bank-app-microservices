@@ -1,0 +1,191 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: bank-postgres
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: user_db
+      TZ: Asia/Kolkata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d user_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:8.2-alpine
+    container_name: bank-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    volumes:
+      - redis_data:/data
+
+  kafka:
+    image: apache/kafka:4.0.0
+    container_name: bank-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+  eureka-server:
+    build:
+      context: .
+      dockerfile: eureka-server/Dockerfile
+    image: bank-eureka:1.0
+    container_name: bank-eureka
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  authentication:
+    build:
+      context: .
+      dockerfile: authentication/Dockerfile
+    image: bank-authentication:1.0
+    container_name: bank-authentication
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      eureka-server:
+       condition: service_started
+    restart: unless-stopped
+
+  banking:
+    build:
+      context: .
+      dockerfile: banking/Dockerfile
+    image: bank-banking:1.0
+    container_name: bank-banking
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: unless-stopped
+
+  branch:
+    build:
+      context: .
+      dockerfile: branch/Dockerfile
+    image: bank-branch:1.0
+    container_name: bank-branch
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    image: bank-gateway:1.0
+    container_name: bank-gateway
+    env_file:
+      - .env
+    depends_on:
+      eureka-server:
+        condition: service_started
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+
+  notification:
+    build:
+      context: .
+      dockerfile: notification/Dockerfile
+    image: bank-notification:1.0
+    container_name: bank-notification
+    env_file:
+      - .env
+    depends_on:
+      kafka:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+    restart: unless-stopped
+
+
+  otp:
+    build:
+      context: .
+      dockerfile: otp/Dockerfile
+    image: bank-otp:1.0
+    container_name: bank-otp
+    env_file:
+      - .env
+    depends_on:
+       redis:
+         condition: service_healthy
+       kafka:
+         condition: service_started
+       eureka-server:
+         condition: service_started
+    restart: unless-stopped
+
+
+  user-profile:
+    build:
+      context: .
+      dockerfile: user-profile/Dockerfile
+    image: bank-profile:1.0
+    container_name: bank-profile
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      kafka:
+        condition: service_started
+    restart: unless-stopped
+
+
+volumes:
+  postgres_data:
+  redis_data:
+  kafka_data:

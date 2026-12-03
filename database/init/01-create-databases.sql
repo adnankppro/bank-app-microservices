@@ -1,0 +1,3 @@
+CREATE DATABASE banking_db;
+CREATE DATABASE profile_db;
+CREATE DATABASE branch_db;
