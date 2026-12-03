@@ -11,6 +11,9 @@ public record CreateBankAccountRequest(
         @Schema(description = "Account holder name", example = "Adnan")
         String accountHolderName,
 
+        @Schema(description = "Account holder email", example = "adnan@yourmail.com")
+        String accountHolderEmail,
+
         @Schema(description = "Account type ID", example = "1")
         Long accountTypeId,
 
