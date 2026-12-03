@@ -15,7 +15,7 @@ public class BankAccountConsumer {
 
     @KafkaListener(topics = "create.bank.account")
     public void createBankAccount(CreateBankAccountEvent event){
-        accountService.create(new CreateBankAccountRequest(event.userId(), event.accountHolderName(), event.accountTypeId(), event.branchCode()));
+        accountService.create(new CreateBankAccountRequest(event.userId(), event.accountHolderName(), event.accountHolderEmail(), event.accountTypeId(), event.branchCode()));
     }
 
 }

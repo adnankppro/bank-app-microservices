@@ -26,6 +26,9 @@ public class BankAccount {
     @Column(nullable = false, unique = true)
     private String accountNumber;
 
+    @Column(nullable = false)
+    private String accountHolderEmail;
+
     @ManyToOne()
     @JoinColumn(name = "account_type_id", nullable = false)
     private AccountType accountType;

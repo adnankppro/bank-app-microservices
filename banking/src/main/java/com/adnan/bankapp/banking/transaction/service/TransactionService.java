@@ -14,10 +14,13 @@ import com.adnan.bankapp.banking.transaction.specification.TransactionSpecificat
 import com.adnan.bankapp.banking.transaction.util.TransactionValidator;
 import com.adnan.bankapp.banking.util.CommonAccountUtil;
 import com.bankapp.common.dto.MyDetails;
+import com.bankapp.common.event.DepositCompletedEvent;
+import com.bankapp.common.event.TransactionCompletedEvent;
 import com.bankapp.common.exception.InvalidRequestException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -37,6 +40,8 @@ public class TransactionService {
     private final AccountService accountService;
     private final CommonAccountUtil commonAccountUtil;
     private final TransactionValidator transactionValidator;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final String MASK_6 = "******";
 
     @Transactional(noRollbackFor = PinValidationLimitExceededException.class)
     public TransactionResponse send(TransactionRequest request, MyDetails myDetails) {
@@ -70,13 +75,12 @@ public class TransactionService {
             throw new InvalidAccountStatusException("Your account is not active. Please contact branch.");
         }
 
+        commonAccountUtil.validatePin(sender, request.pin());// this will throw incorrect pin exception, if the limit exceeded, it will also block the account, that's why noRollbackFor PinValidationLimitExceededException
+
         if (sender.getBalance().compareTo(request.amount())<0){
             log.warn("Transaction failed | reason: insufficient balance | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
             throw new InsufficientBalanceException("Insufficient balance.");
         }
-
-        commonAccountUtil.validatePin(sender, request.pin());// this will throw incorrect pin exception, if the limit exceeded, it will also block the account, that's why noRollbackFor PinValidationLimitExceededException
-
 
         if (!receiver.getStatus().equals(AccountStatus.ACTIVE)){
             log.warn("Transaction failed | reason: receiver account is not active | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
@@ -99,7 +103,7 @@ public class TransactionService {
         transaction = transactionRepository.save(transaction);
 
         log.info("Transaction completed successfully | sender: {} | receiver: {} | amount: {} | purpose: {}", request.sender(), request.receiver(), request.amount(), request.purpose());
-
+        applicationEventPublisher.publishEvent(new TransactionCompletedEvent(sender.getAccountHolderName(), sender.getAccountHolderEmail(), MASK_6+sender.getAccountNumber().substring(6), receiver.getAccountHolderName(), receiver.getAccountHolderEmail(), MASK_6+receiver.getAccountNumber().substring(6), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()) ));
         return new TransactionResponse( TransactionType.SEND,receiver.getAccountHolderName(), receiver.getAccountNumber(), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()), transaction.getTransactionPurpose());
     }
 
@@ -124,6 +128,7 @@ public class TransactionService {
         transaction = transactionRepository.save(transaction);
 
         account.setBalance(account.getBalance().add(request.amount()));
+        applicationEventPublisher.publishEvent(new DepositCompletedEvent(account.getAccountHolderName(), account.getAccountHolderEmail(), MASK_6+account.getAccountNumber().substring(6), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault())));
         log.info("Deposit completed successfully | accountNumber: {} | amount: {} | adminId: {}", request.accountNumber(), request.amount(), admin.id());
         return new DepositResponse(request.accountNumber(), transaction.getAmount(), LocalDateTime.ofInstant(transaction.getTime(), ZoneId.systemDefault()));
     }

@@ -59,6 +59,7 @@ public class AccountService {
         bankAccount.setAccountNumber(accountNumber);
         bankAccount.setAccountType(accountType);
         bankAccount.setUserId(request.userId());
+        bankAccount.setAccountHolderEmail(request.accountHolderEmail());
         bankAccount.setBalance(BigDecimal.ZERO);
         bankAccount.setAccountHolderName(request.accountHolderName());
         bankAccount.setBranchCode(request.branchCode());
