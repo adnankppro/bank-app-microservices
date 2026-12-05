@@ -2,7 +2,6 @@ package com.adnan.bankapp.authentication.service;
 
 import com.adnan.bankapp.authentication.feign.service.BranchClientService;
 import com.adnan.bankapp.authentication.feign.service.OtpClientService;
-import com.adnan.bankapp.authentication.feign.service.ProfileClientService;
 import com.adnan.bankapp.authentication.dto.*;
 import com.adnan.bankapp.authentication.entity.Credentials;
 import com.adnan.bankapp.authentication.enums.Role;
@@ -10,16 +9,18 @@ import com.adnan.bankapp.authentication.exception.*;
 import com.adnan.bankapp.authentication.repository.UserRepository;
 import com.adnan.bankapp.authentication.security.MyUserDetails;
 import com.adnan.bankapp.authentication.security.SecurityService;
-import com.bankapp.common.dto.CreateProfileRequest;
 import com.bankapp.common.dto.OtpGenerateRequest;
 import com.bankapp.common.dto.OtpValidateRequest;
 import com.bankapp.common.enums.OtpPurpose;
 import com.bankapp.common.enums.UserStatus;
+import com.bankapp.common.event.ChangeStatusEvent;
+import com.bankapp.common.event.CreateProfileEvent;
 import com.bankapp.common.exception.EmailAlreadyExistsException;
 import com.bankapp.common.exception.UserIdNotFoundException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -40,9 +41,9 @@ public class AuthenticationService {
     private final SecurityService securityService;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
-    private final ProfileClientService profileClientService;
     private final BranchClientService branchClientService;
     private final OtpClientService otpClientService;
+    private final ApplicationEventPublisher eventPublisher;
 
 
     public void register(RegisterRequest request) {
@@ -86,7 +87,7 @@ public class AuthenticationService {
         user.setRole(Role.USER);
         user = repository.save(user);
 
-        profileClientService.create(new CreateProfileRequest(user.getId(), registerRequest.name(), user.getEmail(), registerRequest.address(), registerRequest.dateOfBirth(), registerRequest.branchCode(), user.getStatus()));
+        eventPublisher.publishEvent(new CreateProfileEvent(user.getId(), registerRequest.name(), user.getEmail(), registerRequest.address(), registerRequest.dateOfBirth(), registerRequest.branchCode(), user.getStatus()));
         redisTemplate.delete(key);
 
         log.info("Register verification completed successfully | email: {}", request.email());
@@ -124,6 +125,8 @@ public class AuthenticationService {
 
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setStatus(UserStatus.ACTIVE);
+
+        eventPublisher.publishEvent(new ChangeStatusEvent(user.getId(), user.getEmail(), UserStatus.ACTIVE));
 
         log.info("Password setup completed successfully | email: {}", request.email());
     }

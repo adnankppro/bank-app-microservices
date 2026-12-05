@@ -9,10 +9,12 @@ import com.adnan.bankapp.authentication.kafka.producer.UserApprovedEventProducer
 import com.adnan.bankapp.authentication.repository.UserRepository;
 import com.bankapp.common.dto.ProfileResponse;
 import com.bankapp.common.enums.UserStatus;
+import com.bankapp.common.event.ChangeStatusEvent;
 import com.bankapp.common.event.CreateBankAccountEvent;
 import com.bankapp.common.exception.UserIdNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +28,7 @@ public class UserService {
     private final UserApprovedEventProducer userApprovedEventProducer;
     private final UserRejectedEventProducer userRejectedEventProducer;
     private final CreateBankAccountEventProducer createBankAccountEventProducer;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public void approve(Long id) {
@@ -49,6 +52,8 @@ public class UserService {
 
         user.setStatus(UserStatus.PENDING_PASSWORD_GENERATION);
         ProfileResponse userProfile = profileClientService.getById(id);
+
+        eventPublisher.publishEvent(new ChangeStatusEvent(user.getId(), user.getEmail(), UserStatus.PENDING_PASSWORD_GENERATION));
         userApprovedEventProducer.publish(user.getEmail(), id);
         createBankAccountEventProducer.publish(new CreateBankAccountEvent(user.getId(), userProfile.name(), userProfile.name(), 1L /*1 is for savings account*/, userProfile.branchCode()));
         log.info("User approval request completed successfully | userId: {}", id);
@@ -70,8 +75,9 @@ public class UserService {
         }
 
         user.setStatus(UserStatus.REJECTED);
-        log.info("User rejected successfully | userId: {}", id);
 
+        eventPublisher.publishEvent(new ChangeStatusEvent(user.getId(), user.getEmail(), UserStatus.REJECTED));
         userRejectedEventProducer.publish(user.getEmail(), id);
+        log.info("User rejected successfully | userId: {}", id);
     }
 }
