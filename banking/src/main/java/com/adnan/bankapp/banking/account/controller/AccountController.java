@@ -22,6 +22,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/accounts")
 @RequiredArgsConstructor
@@ -149,6 +151,11 @@ public class AccountController {
             @Parameter(description = "Bank account number", example = "1234567890")
             @PathVariable String accountNumber) {
         return ResponseEntity.ok(accountService.verifyAccountHolder(accountNumber));
+    }
+
+    @GetMapping("/my-accounts")
+    public ResponseEntity<List<AccountSummaryResponse>> getMyAccounts(@AuthenticationPrincipal MyDetails myDetails){
+        return ResponseEntity.ok(accountService.getMyAccounts(myDetails.id()));
     }
 
 }

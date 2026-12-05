@@ -1,5 +1,6 @@
 package com.adnan.bankapp.banking.account.repository;
 
+import com.adnan.bankapp.banking.account.dto.AccountSummaryResponse;
 import com.adnan.bankapp.banking.account.entity.BankAccount;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -8,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -39,4 +41,11 @@ public interface AccountRepository extends JpaRepository<BankAccount, Long> {
 
     @Query("SELECT b.accountHolderName FROM BankAccount b WHERE b.accountNumber = :accountNumber")
     Optional<String> getAccountHolderNameByAccountNumber(@Param("accountNumber") String accountNumber);
+
+    @Query("""
+    SELECT new com.adnan.bankapp.banking.account.dto.AccountSummaryResponse(b.accountNumber, b.accountType, b.status)
+    FROM BankAccount b
+    WHERE b.userId = :id
+""")
+    List<AccountSummaryResponse> findAllAccountSummariesByUserId(@Param("id") Long id);
 }
