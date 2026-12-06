@@ -43,7 +43,7 @@ public interface AccountRepository extends JpaRepository<BankAccount, Long> {
     Optional<String> getAccountHolderNameByAccountNumber(@Param("accountNumber") String accountNumber);
 
     @Query("""
-    SELECT new com.adnan.bankapp.banking.account.dto.AccountSummaryResponse(b.accountNumber, b.accountType, b.status)
+    SELECT new com.adnan.bankapp.banking.account.dto.AccountSummaryResponse(b.accountNumber, b.accountType.accountTypeName, b.status)
     FROM BankAccount b
     WHERE b.userId = :id
 """)
