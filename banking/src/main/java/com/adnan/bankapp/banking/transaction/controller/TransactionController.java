@@ -22,7 +22,9 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/transactions")
 @RequiredArgsConstructor
-@Tag(name = "Transaction Management", description = "APIs for money transfers, deposits and transaction history")
+@Tag(
+        name = "Transaction Management",
+        description = "APIs for users to transfer money and retrieve their own paginated transaction history")
 public class TransactionController {
 
     private final TransactionService transactionService;
@@ -43,22 +45,6 @@ public class TransactionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(transactionService.send(request, myDetails));
     }
 
-    @PostMapping("/deposit")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
-    @Operation(summary = "Deposit money",
-            description = "Deposits money into a customer's bank account. Accessible by admins only.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Money deposited successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid deposit details"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Account not found")
-    })
-    public ResponseEntity<DepositResponse> deposit(
-            @Valid @RequestBody DepositRequest request,
-            @AuthenticationPrincipal MyDetails adminDetails) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(transactionService.deposit(request, adminDetails));
-    }
-
     @GetMapping("/user/{accountNumber}")
     @PreAuthorize("hasRole('USER')")
     @Operation(summary = "Get user transaction history",
@@ -76,26 +62,6 @@ public class TransactionController {
             @PageableDefault Pageable pageable) {
         return ResponseEntity.ok(
                 transactionService.getTransactionHistoryForUser(
-                        accountNumber, myDetails.id(), filter, pageable));
-    }
-
-    @GetMapping("/admin/{accountNumber}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPER_ADMIN')")
-    @Operation(summary = "Get transaction history for admin",
-            description = "Retrieves paginated transaction history for a specific account. Accessible by admins only.")
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Transaction history retrieved successfully"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Account not found")
-    })
-    public ResponseEntity<Page<TransactionResponse>> getTransactionsHistoryForAdmin(
-            @Parameter(description = "Bank account number", example = "1234567890")
-            @PathVariable String accountNumber,
-            @AuthenticationPrincipal MyDetails myDetails,
-            @ModelAttribute TransactionFilter filter,
-            @PageableDefault Pageable pageable) {
-        return ResponseEntity.ok(
-                transactionService.getTransactionHistoryForAdmin(
                         accountNumber, myDetails.id(), filter, pageable));
     }
 
